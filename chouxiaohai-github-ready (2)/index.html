@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>臭小孩球星卡后台卡片管理 - 预览v3</title>
+  <style>
+    :root{
+      --bg:#f8fafc; --card:#ffffff; --line:#d9e2ec; --text:#0f172a; --muted:#64748b;
+      --green-bg:#dcfce7; --green:#166534; --green-line:#bbf7d0;
+      --orange-bg:#ffedd5; --orange:#c2410c; --orange-line:#fed7aa;
+      --blue-bg:#dbeafe; --blue:#1d4ed8; --blue-line:#bfdbfe;
+      --indigo-bg:#e0e7ff; --indigo:#4338ca; --indigo-line:#c7d2fe;
+      --purple-bg:#f3e8ff; --purple:#7c3aed; --purple-line:#ddd6fe;
+      --red:#dc2626; --red-line:#fecaca;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;background:var(--bg);color:var(--text);
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;
+    }
+    .wrap{max-width:1480px;margin:0 auto;padding:24px}
+    .top{display:flex;justify-content:space-between;gap:16px;align-items:flex-end;margin-bottom:18px}
+    .title{font-size:34px;font-weight:800;margin:0}
+    .sub{margin-top:8px;color:var(--muted)}
+    .tag{padding:10px 14px;border-radius:999px;background:#eef2ff;color:#3730a3;font-weight:700;font-size:14px}
+    .stats{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-bottom:18px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+    .stat{padding:18px}
+    .label{font-size:14px;color:var(--muted)}
+    .num{font-size:30px;font-weight:800;margin-top:8px}
+    .layout{display:grid;grid-template-columns:330px 1fr 320px;gap:18px}
+    .stack{display:flex;flex-direction:column;gap:18px}
+    .section-head{padding:18px 18px 0}
+    .section-title{margin:0;font-size:22px;font-weight:800}
+    .section-body{padding:18px}
+    label{display:block;font-size:14px;font-weight:700;margin-bottom:6px}
+    input,select,button{font:inherit}
+    input,select{
+      width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:14px;background:white;
+    }
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .btn{
+      border:none;background:#111827;color:white;padding:12px 14px;border-radius:14px;font-weight:700;cursor:pointer;
+    }
+    .btn.secondary{background:#fff;color:#111827;border:1px solid var(--line)}
+    .btn.danger{background:#fff;color:var(--red);border:1px solid var(--red-line)}
+    .hint{border:1px dashed var(--line);border-radius:18px;padding:14px;color:var(--muted);font-size:14px}
+    .toolbar{display:flex;gap:12px;align-items:center}
+    .toolbar .search{flex:1}
+    .smallbox{background:#f8fafc;border-radius:16px;padding:12px 14px}
+    .hidden{display:none !important}
+    .mini-list,.list{display:flex;flex-direction:column;gap:14px}
+    .mini-item{border:1px solid var(--line);border-radius:16px;padding:12px}
+    .mini-name{font-weight:800}
+    .mini-meta{font-size:14px;color:var(--muted);margin-top:4px}
+    .mini-note{font-size:14px;color:#475569;margin-top:6px}
+    .row-card{padding:18px}
+    .row-grid{
+      display:grid;
+      grid-template-columns: minmax(0,1fr) 120px 188px;
+      gap:16px;
+      align-items:start;
+    }
+    .leftcol{display:flex;gap:14px;min-width:0}
+    .checkbox-wrap{padding-top:4px}
+    .maincol{min-width:0}
+    .row-name{font-size:22px;font-weight:800;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .row-meta{margin-top:10px;display:flex;flex-wrap:wrap;gap:12px;color:var(--muted);font-size:15px}
+    .row-note{margin-top:10px;color:#475569;font-size:15px}
+    .pricecol{display:flex;flex-direction:column;align-items:flex-end;gap:10px;padding-top:2px}
+    .price{font-size:18px;font-weight:800;line-height:1.2}
+    .actions{display:flex;gap:10px;justify-content:flex-end}
+    .badge{
+      display:inline-flex;align-items:center;justify-content:center;
+      padding:7px 12px;border-radius:999px;border:1px solid #cbd5e1;font-size:13px;font-weight:800;
+    }
+    .库存{background:var(--green-bg);color:var(--green);border-color:var(--green-line)}
+    .正在拍卖{background:var(--orange-bg);color:var(--orange);border-color:var(--orange-line)}
+    .已售出{background:var(--blue-bg);color:var(--blue);border-color:var(--blue-line)}
+    .待结账{background:var(--indigo-bg);color:var(--indigo);border-color:var(--indigo-line)}
+    .交易完成{background:var(--purple-bg);color:var(--purple);border-color:var(--purple-line)}
+    .inline-edit{display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+    .inline-edit select,.inline-edit input{width:120px}
+    .muted{color:var(--muted)}
+    @media (max-width:1200px){
+      .layout{grid-template-columns:1fr}
+      .stats{grid-template-columns:repeat(2,1fr)}
+      .row-grid{grid-template-columns:minmax(0,1fr)}
+      .pricecol,.inline-edit,.actions{align-items:flex-start;justify-content:flex-start}
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1 class="title">臭小孩球星卡后台卡片管理</h1>
+      <div class="sub">适合录入球星卡信息、整理库存、查看拍卖状态，并给老板统一看账。</div>
+    </div>
+    <div class="tag">库存 + 拍卖 + 看账</div>
+  </div>
+
+  <div class="stats">
+    <div class="card stat"><div class="label">总卡数</div><div id="sTotal" class="num">0</div></div>
+    <div class="card stat"><div class="label">正在拍卖</div><div id="sAuction" class="num">0</div></div>
+    <div class="card stat"><div class="label">已售/结账</div><div id="sSold" class="num">0</div></div>
+    <div class="card stat"><div class="label">库存数量</div><div id="sInventory" class="num">0</div></div>
+    <div class="card stat"><div class="label">待结账金额</div><div id="sCheckout" class="num">$0</div></div>
+    <div class="card stat"><div class="label">已售出金额</div><div id="sSoldAmount" class="num">$0</div></div>
+  </div>
+
+  <div class="layout">
+    <div class="stack">
+      <div class="card">
+        <div class="section-head"><h2 class="section-title">新增球星卡</h2></div>
+        <div class="section-body">
+          <div style="margin-bottom:12px"><label>卡名称</label><input id="fName" placeholder="例如：21-22 光谱 本西蒙斯"></div>
+          <div style="margin-bottom:12px"><label>球员名</label><input id="fPlayer" placeholder="例如：Ben Simmons"></div>
+          <div class="grid2" style="margin-bottom:12px">
+            <div><label>平台</label><select id="fPlatform"><option>eBay</option><option>卡淘</option><option>线下</option></select></div>
+            <div><label>状态</label><select id="fStatus"><option>库存</option><option>正在拍卖</option><option>已售出</option><option>待结账</option><option>交易完成</option></select></div>
+          </div>
+          <div id="priceWrap" style="margin-bottom:12px"><label>价格</label><input id="fPrice" type="number" placeholder="只有已售出、待结账、交易完成才填写"></div>
+          <div style="margin-bottom:14px"><label>备注</label><input id="fNote" placeholder="例如：老板自留、客户已付款、还没寄出"></div>
+          <button class="btn" onclick="addCard()">添加到系统</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-head"><h2 class="section-title">结账专栏</h2></div>
+        <div class="section-body">
+          <button class="btn secondary" style="width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left" onclick="viewCheckout()">
+            <div>
+              <div class="label">已加入待结账</div>
+              <div id="checkoutCount" style="font-size:26px;font-weight:800;margin-top:4px">0 张</div>
+              <div id="checkoutAmount" class="label" style="margin-top:4px">汇总金额：$0</div>
+            </div>
+            <div style="font-size:24px">›</div>
+          </button>
+          <div class="hint" style="margin-top:14px">点进去后，只显示你已经加入待结账的卡片，方便直接截图或汇总发给老板看。</div>
+          <button class="btn secondary" style="margin-top:14px;width:100%" onclick="markSettled()">本次结账完成，标记为交易完成</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-head"><h2 class="section-title">正在拍卖</h2></div>
+        <div class="section-body"><div id="auctionList" class="mini-list"></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-head">
+        <div style="display:flex;justify-content:space-between;gap:12px;align-items:center">
+          <div style="display:flex;gap:10px;align-items:center">
+            <button id="backBtn" class="btn secondary hidden" onclick="viewAll()">返回总表</button>
+            <h2 id="mainTitle" class="section-title">卡片总表</h2>
+          </div>
+          <div id="toolbar" class="toolbar">
+            <input id="search" class="search" placeholder="搜索名称、球员、平台、备注" oninput="render()">
+            <select id="filter" onchange="render()">
+              <option>全部</option><option>库存</option><option>正在拍卖</option><option>已售出</option><option>待结账</option>
+            </select>
+          </div>
+          <div id="checkoutSummaryBar" class="smallbox hidden">
+            已加入待结账：<b id="barCount">0</b> 张　汇总金额：<b id="barAmount">$0</b>
+          </div>
+        </div>
+      </div>
+      <div class="section-body"><div id="mainList" class="list"></div></div>
+    </div>
+
+    <div class="card">
+      <div class="section-head"><h2 class="section-title">往事随风</h2></div>
+      <div class="section-body"><div id="doneList" class="mini-list"></div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'chouxiaohai_cards_preview_v5';
+let activeView = 'all';
+let editingId = null;
+
+let cards = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || [
+  {id:1,name:'21-22 光谱 本西蒙斯',player:'Ben Simmons',platform:'eBay',status:'正在拍卖',price:'',note:'',selectedForCheckout:false},
+  {id:2,name:'22-23 光谱 小史密斯 logoman /5',player:'Jabari Smith Jr.',platform:'eBay',status:'正在拍卖',price:'',note:'',selectedForCheckout:false},
+  {id:3,name:'20-21 光谱 保罗皮尔斯',player:'Paul Pierce',platform:'eBay',status:'正在拍卖',price:'',note:'',selectedForCheckout:false},
+  {id:4,name:'22-23 光谱 穆雷 Rc 1/1',player:'Murray',platform:'eBay',status:'已售出',price:107,note:'',selectedForCheckout:false},
+  {id:5,name:'18-19 prizm 吉布森 黑金',player:'Gibson',platform:'eBay',status:'已售出',price:10.5,note:'',selectedForCheckout:false},
+  {id:6,name:'Curry Select Auto',player:'Stephen Curry',platform:'线下',status:'交易完成',price:900,note:'已结账归档',selectedForCheckout:false},
+  {id:7,name:'Michael Jordan Fleer PSA 8',player:'Michael Jordan',platform:'卡淘',status:'待结账',price:1450,note:'这一张可以发给老板看账',selectedForCheckout:true}
+];
+
+function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(cards)); }
+function money(v){ return '$' + Number(v || 0).toLocaleString(); }
+function needsPrice(s){ return ['已售出','待结账','交易完成'].includes(s); }
+function badge(s){ return '<span class="badge ' + s + '">' + s + '</span>'; }
+
+function togglePriceInput(){
+  document.getElementById('priceWrap').style.display = needsPrice(document.getElementById('fStatus').value) ? 'block' : 'none';
+}
+
+function addCard(){
+  const name = document.getElementById('fName').value.trim();
+  if(!name) return;
+  const player = document.getElementById('fPlayer').value.trim();
+  const platform = document.getElementById('fPlatform').value;
+  const status = document.getElementById('fStatus').value;
+  const price = needsPrice(status) ? Number(document.getElementById('fPrice').value || 0) : '';
+  const note = document.getElementById('fNote').value.trim();
+  cards.unshift({
+    id:Date.now(), name, player, platform, status, price, note,
+    selectedForCheckout: status === '待结账'
+  });
+  document.getElementById('fName').value = '';
+  document.getElementById('fPlayer').value = '';
+  document.getElementById('fPrice').value = '';
+  document.getElementById('fNote').value = '';
+  document.getElementById('fStatus').value = '库存';
+  togglePriceInput();
+  save(); render();
+}
+
+function deleteCard(id){
+  cards = cards.filter(c => c.id !== id);
+  if(editingId === id) editingId = null;
+  save(); render();
+}
+
+function toggleCheckout(id, checked){
+  cards = cards.map(c => c.id === id ? {...c, selectedForCheckout: checked} : c);
+  save(); render();
+}
+
+function markSettled(){
+  cards = cards.map(c => c.selectedForCheckout ? {...c, status:'交易完成', selectedForCheckout:false} : c);
+  editingId = null;
+  activeView = 'all';
+  save(); render();
+}
+
+function viewCheckout(){ activeView = 'checkout'; editingId = null; render(); }
+function viewAll(){ activeView = 'all'; editingId = null; render(); }
+
+function startEdit(id){
+  editingId = id;
+  render();
+}
+function cancelEdit(){
+  editingId = null;
+  render();
+}
+function saveEdit(id){
+  const statusEl = document.getElementById('edit-status-' + id);
+  const priceEl = document.getElementById('edit-price-' + id);
+  if(!statusEl) return;
+  const newStatus = statusEl.value;
+  const newPrice = needsPrice(newStatus) ? Number((priceEl && priceEl.value) || 0) : '';
+  cards = cards.map(c => c.id === id ? {
+    ...c,
+    status: newStatus,
+    price: newPrice,
+    selectedForCheckout: newStatus === '交易完成' ? false : c.selectedForCheckout
+  } : c);
+  editingId = null;
+  save(); render();
+}
+
+function renderMini(list, targetId, emptyText){
+  const el = document.getElementById(targetId);
+  if(!list.length){
+    el.innerHTML = '<div class="mini-item muted">' + emptyText + '</div>';
+    return;
+  }
+  el.innerHTML = list.map(card => `
+    <div class="mini-item">
+      <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">
+        <div style="min-width:0">
+          <div class="mini-name">${card.name}</div>
+          <div class="mini-meta">${card.player ? '球员：' + card.player + '　' : ''}平台：${card.platform}</div>
+          ${card.note ? `<div class="mini-note">${card.note}</div>` : ''}
+        </div>
+        ${badge(card.status)}
+      </div>
+    </div>
+  `).join('');
+}
+
+function render(){
+  const search = document.getElementById('search').value.toLowerCase();
+  const filter = document.getElementById('filter').value;
+  const checkoutCards = cards.filter(c => c.selectedForCheckout);
+  const auctionCards = cards.filter(c => c.status === '正在拍卖');
+  const doneCards = cards.filter(c => c.status === '交易完成');
+
+  document.getElementById('sTotal').textContent = cards.length;
+  document.getElementById('sAuction').textContent = auctionCards.length;
+  document.getElementById('sSold').textContent = cards.filter(c => ['已售出','待结账','交易完成'].includes(c.status)).length;
+  document.getElementById('sInventory').textContent = cards.filter(c => c.status === '库存').length;
+  document.getElementById('sCheckout').textContent = money(cards.filter(c => c.status === '待结账').reduce((s,c)=>s+Number(c.price||0),0));
+  document.getElementById('sSoldAmount').textContent = money(cards.filter(c => ['已售出','待结账','交易完成'].includes(c.status)).reduce((s,c)=>s+Number(c.price||0),0));
+
+  document.getElementById('checkoutCount').textContent = checkoutCards.length + ' 张';
+  document.getElementById('checkoutAmount').textContent = '汇总金额：' + money(checkoutCards.reduce((s,c)=>s+Number(c.price||0),0));
+  document.getElementById('barCount').textContent = checkoutCards.length;
+  document.getElementById('barAmount').textContent = money(checkoutCards.reduce((s,c)=>s+Number(c.price||0),0));
+
+  renderMini(auctionCards, 'auctionList', '现在没有正在拍卖的卡');
+  renderMini(doneCards, 'doneList', '这里还没有交易完成的卡');
+
+  let list;
+  if(activeView === 'checkout'){
+    list = checkoutCards;
+    document.getElementById('mainTitle').textContent = '待结账卡片';
+    document.getElementById('backBtn').classList.remove('hidden');
+    document.getElementById('toolbar').classList.add('hidden');
+    document.getElementById('checkoutSummaryBar').classList.remove('hidden');
+  } else {
+    list = cards.filter(card => {
+      if(card.status === '交易完成') return false;
+      const text = (card.name + ' ' + card.player + ' ' + card.note + ' ' + card.platform).toLowerCase();
+      return text.includes(search) && (filter === '全部' || card.status === filter);
+    });
+    document.getElementById('mainTitle').textContent = '卡片总表';
+    document.getElementById('backBtn').classList.add('hidden');
+    document.getElementById('toolbar').classList.remove('hidden');
+    document.getElementById('checkoutSummaryBar').classList.add('hidden');
+  }
+
+  const el = document.getElementById('mainList');
+  if(!list.length){
+    el.innerHTML = '<div class="smallbox muted">暂时没有符合条件的球星卡</div>';
+    return;
+  }
+
+  el.innerHTML = list.map(card => {
+    const isEditing = editingId === card.id;
+    const priceHtml = isEditing
+      ? `<div class="inline-edit">
+          ${needsPrice(card.status) ? `<input id="edit-price-${card.id}" type="number" value="${card.price === '' ? '' : card.price}" />` : `<div class="price">—</div>`}
+          <select id="edit-status-${card.id}" onchange="renderEditPrice(${card.id}, this.value)">
+            ${['库存','正在拍卖','已售出','待结账','交易完成'].map(s => `<option value="${s}" ${s===card.status?'selected':''}>${s}</option>`).join('')}
+          </select>
+        </div>`
+      : `<div class="pricecol">
+          <div class="price">${needsPrice(card.status) ? (card.price === '' ? '未填写' : money(card.price)) : '—'}</div>
+          ${badge(card.status)}
+        </div>`;
+
+    const actionsHtml = isEditing
+      ? `<div class="actions">
+           <button class="btn secondary" onclick="saveEdit(${card.id})">保存</button>
+           <button class="btn secondary" onclick="cancelEdit()">取消</button>
+           <button class="btn danger" onclick="deleteCard(${card.id})">删除</button>
+         </div>`
+      : `<div class="actions">
+           <button class="btn secondary" onclick="startEdit(${card.id})">编辑</button>
+           <button class="btn danger" onclick="deleteCard(${card.id})">删除</button>
+         </div>`;
+
+    return `
+      <div class="card row-card">
+        <div class="row-grid">
+          <div class="leftcol">
+            <div class="checkbox-wrap"><input type="checkbox" ${card.selectedForCheckout ? 'checked' : ''} onchange="toggleCheckout(${card.id}, this.checked)" /></div>
+            <div class="maincol">
+              <div class="row-name">${card.name}</div>
+              <div class="row-meta">${card.player ? `<span>球员：${card.player}</span>` : ''}<span>平台：${card.platform}</span></div>
+              ${card.note ? `<div class="row-note">备注：${card.note}</div>` : ''}
+            </div>
+          </div>
+          ${priceHtml}
+          ${actionsHtml}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderEditPrice(id, status){
+  const box = document.getElementById('edit-price-' + id);
+  const wrapper = box ? box.parentElement : null;
+  if(!wrapper) { render(); return; }
+  render();
+}
+
+document.getElementById('fStatus').addEventListener('change', togglePriceInput);
+togglePriceInput();
+render();
+</script>
+</body>
+</html>
